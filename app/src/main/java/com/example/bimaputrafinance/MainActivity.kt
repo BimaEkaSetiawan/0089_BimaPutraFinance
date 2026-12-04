@@ -14,11 +14,18 @@ import com.example.bimaputrafinance.ui.theme.BimaPutraFinanceTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        
+        // Ambil app container dari BimaApp
+        val appContainer = (application as BimaApp).container
+        
         enableEdgeToEdge()
         setContent {
             BimaPutraFinanceTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    AppNavHost(modifier = Modifier.padding(innerPadding))
+                    AppNavHost(
+                        container = appContainer,
+                        modifier = Modifier.padding(innerPadding)
+                    )
                 }
             }
         }

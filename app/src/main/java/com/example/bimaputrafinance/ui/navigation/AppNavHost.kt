@@ -1,35 +1,182 @@
 package com.example.bimaputrafinance.ui.navigation
 
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.example.bimaputrafinance.AppContainer
+import com.example.bimaputrafinance.ui.auth.AuthViewModel
+import com.example.bimaputrafinance.ui.auth.AuthViewModelFactory
 import com.example.bimaputrafinance.ui.auth.LoginScreen
+import com.example.bimaputrafinance.ui.auth.RegisterScreen
 import com.example.bimaputrafinance.ui.beranda.BerandaScreen
+import com.example.bimaputrafinance.ui.common.LoadingBox
+import com.example.bimaputrafinance.ui.pelanggan.PelangganFormScreen
+import com.example.bimaputrafinance.ui.pelanggan.PelangganListScreen
+import com.example.bimaputrafinance.ui.pelanggan.PelangganViewModelFactory
+import com.example.bimaputrafinance.ui.petani.PetaniFormScreen
+import com.example.bimaputrafinance.ui.petani.PetaniListScreen
+import com.example.bimaputrafinance.ui.petani.PetaniViewModelFactory
+import com.example.bimaputrafinance.ui.produk.ProdukFormScreen
+import com.example.bimaputrafinance.ui.produk.ProdukListScreen
+import com.example.bimaputrafinance.ui.produk.ProdukViewModelFactory
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.launch
 
 @Composable
 fun AppNavHost(
+    container: AppContainer,
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController()
 ) {
+    var startDestination by remember { mutableStateOf<String?>(null) }
+    val coroutineScope = rememberCoroutineScope()
+
+    LaunchedEffect(Unit) {
+        // Cek token saat mulai
+        val hasToken = !container.tokenStore.accessToken.firstOrNull().isNullOrEmpty()
+        startDestination = if (hasToken) Routes.Beranda.route else Routes.Login.route
+
+        // Dengarkan sinyal sesi berakhir (401 yang gagal direfresh)
+        coroutineScope.launch {
+            container.sessionExpiredFlow.collect {
+                navController.navigate(Routes.Login.route) {
+                    popUpTo(0) { inclusive = true }
+                }
+            }
+        }
+    }
+
+    if (startDestination == null) {
+        LoadingBox(modifier = modifier)
+        return
+    }
+
+    val authViewModel: AuthViewModel = viewModel(
+        factory = AuthViewModelFactory(container.authRepository)
+    )
+
     NavHost(
         navController = navController,
-        startDestination = Routes.Login.route,
+        startDestination = startDestination!!,
         modifier = modifier
     ) {
         composable(Routes.Login.route) {
             LoginScreen(
+                viewModel = authViewModel,
                 onNavigateToBeranda = {
                     navController.navigate(Routes.Beranda.route) {
                         popUpTo(Routes.Login.route) { inclusive = true }
                     }
+                },
+                onNavigateToRegister = {
+                    navController.navigate(Routes.Register.route)
+                }
+            )
+        }
+        composable(Routes.Register.route) {
+            RegisterScreen(
+                viewModel = authViewModel,
+                onNavigateToLogin = {
+                    navController.popBackStack()
                 }
             )
         }
         composable(Routes.Beranda.route) {
-            BerandaScreen()
+            BerandaScreen(
+                onNavigateToPetani = {
+                    navController.navigate(Routes.PetaniList.route)
+                },
+                onNavigateToPelanggan = {
+                    navController.navigate(Routes.PelangganList.route)
+                },
+                onNavigateToProduk = {
+                    navController.navigate(Routes.ProdukList.route)
+                },
+                onLogout = {
+                    authViewModel.logout()
+                    navController.navigate(Routes.Login.route) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                }
+            )
+        }
+
+        // --- Master Petani ---
+        composable(Routes.PetaniList.route) {
+            PetaniListScreen(
+                viewModel = viewModel(factory = PetaniViewModelFactory(container.petaniRepository)),
+                onNavigateToForm = { id ->
+                    navController.navigate(Routes.PetaniForm.createRoute(id))
+                }
+            )
+        }
+        composable(
+            route = Routes.PetaniForm.route,
+            arguments = listOf(navArgument("id") {
+                type = NavType.StringType
+                nullable = true
+            })
+        ) { backStackEntry ->
+            val id = backStackEntry.arguments?.getString("id")
+            PetaniFormScreen(
+                viewModel = viewModel(factory = PetaniViewModelFactory(container.petaniRepository)),
+                petaniId = id,
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        // --- Master Pelanggan ---
+        composable(Routes.PelangganList.route) {
+            PelangganListScreen(
+                viewModel = viewModel(factory = PelangganViewModelFactory(container.pelangganRepository)),
+                onNavigateToForm = { id ->
+                    navController.navigate(Routes.PelangganForm.createRoute(id))
+                }
+            )
+        }
+        composable(
+            route = Routes.PelangganForm.route,
+            arguments = listOf(navArgument("id") {
+                type = NavType.StringType
+                nullable = true
+            })
+        ) { backStackEntry ->
+            val id = backStackEntry.arguments?.getString("id")
+            PelangganFormScreen(
+                viewModel = viewModel(factory = PelangganViewModelFactory(container.pelangganRepository)),
+                pelangganId = id,
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        // --- Master Produk ---
+        composable(Routes.ProdukList.route) {
+            ProdukListScreen(
+                viewModel = viewModel(factory = ProdukViewModelFactory(container.produkRepository)),
+                onNavigateToForm = { id ->
+                    navController.navigate(Routes.ProdukForm.createRoute(id))
+                }
+            )
+        }
+        composable(
+            route = Routes.ProdukForm.route,
+            arguments = listOf(navArgument("id") {
+                type = NavType.StringType
+                nullable = true
+            })
+        ) { backStackEntry ->
+            val id = backStackEntry.arguments?.getString("id")
+            ProdukFormScreen(
+                viewModel = viewModel(factory = ProdukViewModelFactory(container.produkRepository)),
+                produkId = id,
+                onNavigateBack = { navController.popBackStack() }
+            )
         }
     }
 }
