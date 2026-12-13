@@ -15,6 +15,7 @@ import com.example.bimaputrafinance.ui.auth.AuthViewModelFactory
 import com.example.bimaputrafinance.ui.auth.LoginScreen
 import com.example.bimaputrafinance.ui.auth.RegisterScreen
 import com.example.bimaputrafinance.ui.beranda.BerandaScreen
+import com.example.bimaputrafinance.ui.beranda.BerandaViewModelFactory
 import com.example.bimaputrafinance.ui.common.LoadingBox
 import com.example.bimaputrafinance.ui.pelanggan.PelangganFormScreen
 import com.example.bimaputrafinance.ui.pelanggan.PelangganListScreen
@@ -25,6 +26,12 @@ import com.example.bimaputrafinance.ui.petani.PetaniViewModelFactory
 import com.example.bimaputrafinance.ui.produk.ProdukFormScreen
 import com.example.bimaputrafinance.ui.produk.ProdukListScreen
 import com.example.bimaputrafinance.ui.produk.ProdukViewModelFactory
+import com.example.bimaputrafinance.ui.pembelian.PembelianFormScreen
+import com.example.bimaputrafinance.ui.pembelian.PembelianListScreen
+import com.example.bimaputrafinance.ui.pembelian.PembelianViewModelFactory
+import com.example.bimaputrafinance.ui.penjualan.PenjualanFormScreen
+import com.example.bimaputrafinance.ui.penjualan.PenjualanListScreen
+import com.example.bimaputrafinance.ui.penjualan.PenjualanViewModelFactory
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 
@@ -89,6 +96,7 @@ fun AppNavHost(
         }
         composable(Routes.Beranda.route) {
             BerandaScreen(
+                viewModel = viewModel(factory = BerandaViewModelFactory(container.stokRepository)),
                 onNavigateToPetani = {
                     navController.navigate(Routes.PetaniList.route)
                 },
@@ -97,6 +105,12 @@ fun AppNavHost(
                 },
                 onNavigateToProduk = {
                     navController.navigate(Routes.ProdukList.route)
+                },
+                onNavigateToPembelian = {
+                    navController.navigate(Routes.PembelianList.route)
+                },
+                onNavigateToPenjualan = {
+                    navController.navigate(Routes.PenjualanList.route)
                 },
                 onLogout = {
                     authViewModel.logout()
@@ -175,6 +189,62 @@ fun AppNavHost(
             ProdukFormScreen(
                 viewModel = viewModel(factory = ProdukViewModelFactory(container.produkRepository)),
                 produkId = id,
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        // --- Pembelian ---
+        composable(Routes.PembelianList.route) {
+            PembelianListScreen(
+                viewModel = viewModel(factory = PembelianViewModelFactory(container.pembelianRepository)),
+                onNavigateToForm = { id ->
+                    navController.navigate(Routes.PembelianForm.createRoute(id))
+                }
+            )
+        }
+        composable(
+            route = Routes.PembelianForm.route,
+            arguments = listOf(navArgument("id") {
+                type = NavType.StringType
+                nullable = true
+            })
+        ) { backStackEntry ->
+            val id = backStackEntry.arguments?.getString("id")
+            PembelianFormScreen(
+                viewModel = viewModel(factory = PembelianViewModelFactory(
+                    pembelianRepo = container.pembelianRepository,
+                    petaniRepo = container.petaniRepository,
+                    produkRepo = container.produkRepository
+                )),
+                pembelianId = id,
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        // --- Penjualan ---
+        composable(Routes.PenjualanList.route) {
+            PenjualanListScreen(
+                viewModel = viewModel(factory = PenjualanViewModelFactory(container.penjualanRepository)),
+                onNavigateToForm = { id ->
+                    navController.navigate(Routes.PenjualanForm.createRoute(id))
+                }
+            )
+        }
+        composable(
+            route = Routes.PenjualanForm.route,
+            arguments = listOf(navArgument("id") {
+                type = NavType.StringType
+                nullable = true
+            })
+        ) { backStackEntry ->
+            val id = backStackEntry.arguments?.getString("id")
+            PenjualanFormScreen(
+                viewModel = viewModel(factory = PenjualanViewModelFactory(
+                    penjualanRepo = container.penjualanRepository,
+                    pelangganRepo = container.pelangganRepository,
+                    produkRepo = container.produkRepository
+                )),
+                penjualanId = id,
                 onNavigateBack = { navController.popBackStack() }
             )
         }

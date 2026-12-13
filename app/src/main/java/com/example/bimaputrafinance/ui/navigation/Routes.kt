@@ -28,7 +28,25 @@ sealed class Routes(val route: String) {
             return if (id != null) "produk_form?id=$id" else "produk_form"
         }
     }
+
+    // -- Pembelian --
+    object PembelianList : Routes("pembelian_list")
+    object PembelianForm : Routes("pembelian_form?id={id}") {
+        fun createRoute(id: String? = null): String {
+            return if (id != null) "pembelian_form?id=$id" else "pembelian_form"
+        }
+    }
+
+    // -- Penjualan --
+    object PenjualanList : Routes("penjualan_list")
+    object PenjualanForm : Routes("penjualan_form?id={id}") {
+        fun createRoute(id: String? = null): String {
+            return if (id != null) "penjualan_form?id=$id" else "penjualan_form"
+        }
+    }
 }
+
+
 
 
 
