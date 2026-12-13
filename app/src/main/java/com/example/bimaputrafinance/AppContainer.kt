@@ -7,8 +7,11 @@ import com.example.bimaputrafinance.data.remote.AuthInterceptor
 import com.example.bimaputrafinance.data.remote.TokenAuthenticator
 import com.example.bimaputrafinance.data.repository.AuthRepository
 import com.example.bimaputrafinance.data.repository.PelangganRepository
+import com.example.bimaputrafinance.data.repository.PembelianRepository
+import com.example.bimaputrafinance.data.repository.PenjualanRepository
 import com.example.bimaputrafinance.data.repository.PetaniRepository
 import com.example.bimaputrafinance.data.repository.ProdukRepository
+import com.example.bimaputrafinance.data.repository.StokRepository
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.serialization.json.Json
@@ -61,5 +64,17 @@ class AppContainer(private val context: Context) {
     
     val produkRepository: ProdukRepository by lazy {
         ProdukRepository(apiService)
+    }
+
+    val pembelianRepository: PembelianRepository by lazy {
+        PembelianRepository(apiService)
+    }
+
+    val penjualanRepository: PenjualanRepository by lazy {
+        PenjualanRepository(apiService)
+    }
+
+    val stokRepository: StokRepository by lazy {
+        StokRepository(apiService)
     }
 }

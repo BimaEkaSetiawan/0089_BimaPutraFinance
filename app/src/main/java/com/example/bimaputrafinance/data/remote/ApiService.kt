@@ -67,4 +67,40 @@ interface ApiService {
 
     @DELETE("produk/{id}")
     suspend fun deleteProduk(@Path("id") id: String): Response<Unit>
+
+    // --- Pembelian ---
+    @GET("pembelian")
+    suspend fun getPembelian(@Query("search") search: String? = null): Response<List<Pembelian>>
+
+    @GET("pembelian/{id}")
+    suspend fun getPembelianById(@Path("id") id: String): Response<Pembelian>
+
+    @POST("pembelian")
+    suspend fun createPembelian(@Body pembelian: Pembelian): Response<Pembelian>
+
+    @PUT("pembelian/{id}")
+    suspend fun updatePembelian(@Path("id") id: String, @Body pembelian: Pembelian): Response<Pembelian>
+
+    @DELETE("pembelian/{id}")
+    suspend fun deletePembelian(@Path("id") id: String): Response<Unit>
+
+    // --- Penjualan ---
+    @GET("penjualan")
+    suspend fun getPenjualan(@Query("search") search: String? = null): Response<List<Penjualan>>
+
+    @GET("penjualan/{id}")
+    suspend fun getPenjualanById(@Path("id") id: String): Response<Penjualan>
+
+    @POST("penjualan")
+    suspend fun createPenjualan(@Body penjualan: Penjualan): Response<Penjualan>
+
+    @PUT("penjualan/{id}")
+    suspend fun updatePenjualan(@Path("id") id: String, @Body penjualan: Penjualan): Response<Penjualan>
+
+    @DELETE("penjualan/{id}")
+    suspend fun deletePenjualan(@Path("id") id: String): Response<Unit>
+
+    // --- Stok ---
+    @GET("stok")
+    suspend fun getStok(): Response<StokResponse>
 }
