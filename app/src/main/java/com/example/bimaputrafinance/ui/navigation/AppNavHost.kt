@@ -32,6 +32,9 @@ import com.example.bimaputrafinance.ui.pembelian.PembelianViewModelFactory
 import com.example.bimaputrafinance.ui.penjualan.PenjualanFormScreen
 import com.example.bimaputrafinance.ui.penjualan.PenjualanListScreen
 import com.example.bimaputrafinance.ui.penjualan.PenjualanViewModelFactory
+import com.example.bimaputrafinance.ui.pengeluaran.PengeluaranFormScreen
+import com.example.bimaputrafinance.ui.pengeluaran.PengeluaranListScreen
+import com.example.bimaputrafinance.ui.pengeluaran.PengeluaranViewModelFactory
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 
@@ -111,6 +114,9 @@ fun AppNavHost(
                 },
                 onNavigateToPenjualan = {
                     navController.navigate(Routes.PenjualanList.route)
+                },
+                onNavigateToPengeluaran = {
+                    navController.navigate(Routes.PengeluaranList.route)
                 },
                 onLogout = {
                     authViewModel.logout()
@@ -245,6 +251,30 @@ fun AppNavHost(
                     produkRepo = container.produkRepository
                 )),
                 penjualanId = id,
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        // --- Pengeluaran ---
+        composable(Routes.PengeluaranList.route) {
+            PengeluaranListScreen(
+                viewModel = viewModel(factory = PengeluaranViewModelFactory(container.pengeluaranRepository)),
+                onNavigateToForm = { id ->
+                    navController.navigate(Routes.PengeluaranForm.createRoute(id))
+                }
+            )
+        }
+        composable(
+            route = Routes.PengeluaranForm.route,
+            arguments = listOf(navArgument("id") {
+                type = NavType.StringType
+                nullable = true
+            })
+        ) { backStackEntry ->
+            val id = backStackEntry.arguments?.getString("id")
+            PengeluaranFormScreen(
+                viewModel = viewModel(factory = PengeluaranViewModelFactory(container.pengeluaranRepository)),
+                pengeluaranId = id,
                 onNavigateBack = { navController.popBackStack() }
             )
         }

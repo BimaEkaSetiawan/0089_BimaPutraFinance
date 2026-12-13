@@ -2,7 +2,6 @@ package com.example.bimaputrafinance.ui.beranda
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -24,6 +23,7 @@ fun BerandaScreen(
     onNavigateToProduk: () -> Unit,
     onNavigateToPembelian: () -> Unit,
     onNavigateToPenjualan: () -> Unit,
+    onNavigateToPengeluaran: () -> Unit,
     onLogout: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -118,8 +118,7 @@ fun BerandaScreen(
                 }
             }
             item {
-                // Menu Pengeluaran & Laporan disiapkan tombolnya, tapi fungsinya nanti di A07 dan A08
-                Button(onClick = { /* TODO A07 */ }, modifier = Modifier.fillMaxWidth()) {
+                Button(onClick = onNavigateToPengeluaran, modifier = Modifier.fillMaxWidth()) {
                     Text("Pengeluaran Operasional")
                 }
             }
@@ -141,6 +140,7 @@ fun BerandaScreen(
         }
     }
 }
+
 
 
 

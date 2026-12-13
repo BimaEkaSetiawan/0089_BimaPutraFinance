@@ -44,7 +44,16 @@ sealed class Routes(val route: String) {
             return if (id != null) "penjualan_form?id=$id" else "penjualan_form"
         }
     }
+
+    // -- Pengeluaran --
+    object PengeluaranList : Routes("pengeluaran_list")
+    object PengeluaranForm : Routes("pengeluaran_form?id={id}") {
+        fun createRoute(id: String? = null): String {
+            return if (id != null) "pengeluaran_form?id=$id" else "pengeluaran_form"
+        }
+    }
 }
+
 
 
 
