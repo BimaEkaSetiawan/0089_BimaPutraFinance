@@ -100,6 +100,22 @@ interface ApiService {
     @DELETE("penjualan/{id}")
     suspend fun deletePenjualan(@Path("id") id: String): Response<Unit>
 
+    // --- Pengeluaran ---
+    @GET("pengeluaran")
+    suspend fun getPengeluaran(): Response<List<Pengeluaran>>
+
+    @GET("pengeluaran/{id}")
+    suspend fun getPengeluaranById(@Path("id") id: String): Response<Pengeluaran>
+
+    @POST("pengeluaran")
+    suspend fun createPengeluaran(@Body pengeluaran: Pengeluaran): Response<Pengeluaran>
+
+    @PUT("pengeluaran/{id}")
+    suspend fun updatePengeluaran(@Path("id") id: String, @Body pengeluaran: Pengeluaran): Response<Pengeluaran>
+
+    @DELETE("pengeluaran/{id}")
+    suspend fun deletePengeluaran(@Path("id") id: String): Response<Unit>
+
     // --- Stok ---
     @GET("stok")
     suspend fun getStok(): Response<StokResponse>

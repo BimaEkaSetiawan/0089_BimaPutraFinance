@@ -8,6 +8,7 @@ import com.example.bimaputrafinance.data.remote.TokenAuthenticator
 import com.example.bimaputrafinance.data.repository.AuthRepository
 import com.example.bimaputrafinance.data.repository.PelangganRepository
 import com.example.bimaputrafinance.data.repository.PembelianRepository
+import com.example.bimaputrafinance.data.repository.PengeluaranRepository
 import com.example.bimaputrafinance.data.repository.PenjualanRepository
 import com.example.bimaputrafinance.data.repository.PetaniRepository
 import com.example.bimaputrafinance.data.repository.ProdukRepository
@@ -72,6 +73,10 @@ class AppContainer(private val context: Context) {
 
     val penjualanRepository: PenjualanRepository by lazy {
         PenjualanRepository(apiService)
+    }
+
+    val pengeluaranRepository: PengeluaranRepository by lazy {
+        PengeluaranRepository(apiService)
     }
 
     val stokRepository: StokRepository by lazy {
