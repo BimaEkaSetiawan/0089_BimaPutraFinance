@@ -11,9 +11,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.example.bimaputrafinance.model.NotaFileManager
+import com.example.bimaputrafinance.ui.common.FotoNotaPicker
 import com.example.bimaputrafinance.ui.common.LoadingBox
 import com.example.bimaputrafinance.ui.common.formatRupiah
 import com.example.bimaputrafinance.ui.common.formatTanggal
+import com.example.bimaputrafinance.viewmodel.PenjualanFormViewModel
 import java.time.Instant
 import java.time.ZoneId
 
@@ -21,6 +24,7 @@ import java.time.ZoneId
 @Composable
 fun PenjualanFormScreen(
     viewModel: PenjualanFormViewModel,
+    notaFileManager: NotaFileManager,
     penjualanId: String?,
     onNavigateBack: () -> Unit
 ) {
@@ -242,6 +246,17 @@ fun PenjualanFormScreen(
             }
             Spacer(modifier = Modifier.height(16.dp))
 
+            // --- Foto Nota (A09) ---
+            FotoNotaPicker(
+                notaFileManager = notaFileManager,
+                currentFileName = uiState.fotoNota,
+                onFileSelected = { file ->
+                    viewModel.updateField("fotoNota", file?.name)
+                }
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
             // --- Total Pratinjau ---
             val jumlahDouble = uiState.jumlah.toDoubleOrNull() ?: 0.0
             val hargaLong = uiState.harga.toLongOrNull() ?: 0L
@@ -270,3 +285,4 @@ fun PenjualanFormScreen(
         }
     }
 }
+
