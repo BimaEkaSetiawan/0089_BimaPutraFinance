@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.bimaputrafinance.data.repository.LaporanRepository
 import com.example.bimaputrafinance.model.LaporanResponse
+import com.example.bimaputrafinance.model.TransaksiLaporan
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -63,5 +64,16 @@ class LaporanViewModel(private val repository: LaporanRepository) : ViewModel() 
                 _uiState.update { it.copy(isLoading = false, errorMessage = e.message) }
             }
         }
+    }
+    
+    // Dipanggil sinkronus oleh coroutine di UI layer saat ekspor CSV
+    suspend fun fetchTransaksiLaporanSync(): List<TransaksiLaporan>? {
+        val state = _uiState.value
+        val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
+        val result = repository.getTransaksiLaporan(
+            mulai = state.tanggalMulai.format(formatter),
+            akhir = state.tanggalAkhir.format(formatter)
+        )
+        return result.getOrNull()
     }
 }

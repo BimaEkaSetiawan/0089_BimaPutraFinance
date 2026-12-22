@@ -1,5 +1,10 @@
 package com.example.bimaputrafinance.ui.laporan
 
+import android.content.Context
+import android.net.Uri
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
@@ -7,14 +12,19 @@ import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.bimaputrafinance.ui.common.CsvBuilder
 import com.example.bimaputrafinance.ui.common.LoadingBox
 import com.example.bimaputrafinance.ui.common.formatRupiah
 import com.example.bimaputrafinance.ui.common.formatTanggal
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -25,10 +35,43 @@ fun LaporanScreen(
     
     var showMulaiPicker by remember { mutableStateOf(false) }
     var showAkhirPicker by remember { mutableStateOf(false) }
+    
+    val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+    
+    // Snackbar host state untuk notifikasi hasil ekspor
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    // Launcher untuk CreateDocument (Simpan File CSV)
+    val exportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/csv")
+    ) { uri: Uri? ->
+        if (uri != null) {
+            coroutineScope.launch(Dispatchers.IO) {
+                try {
+                    val transaksi = viewModel.fetchTransaksiLaporanSync()
+                    if (transaksi != null && uiState.data != null) {
+                        val csvContent = CsvBuilder.build(transaksi, uiState.data!!)
+                        context.contentResolver.openOutputStream(uri)?.use { outputStream ->
+                            outputStream.write(csvContent.toByteArray(Charsets.UTF_8))
+                        }
+                        snackbarHostState.showSnackbar("Ekspor CSV Berhasil disimpan.")
+                    } else {
+                        snackbarHostState.showSnackbar("Gagal mengekspor: Data transaksi tidak tersedia.")
+                    }
+                } catch (e: Exception) {
+                    snackbarHostState.showSnackbar("Gagal menyimpan berkas: ${e.message}")
+                }
+            }
+        }
+    }
 
     Scaffold(
         topBar = {
             TopAppBar(title = { Text("Laporan Laba Rugi") })
+        },
+        snackbarHost = {
+            SnackbarHost(hostState = snackbarHostState)
         }
     ) { padding ->
         Column(
@@ -85,6 +128,24 @@ fun LaporanScreen(
                 }
             }
 
+            // --- Tombol Ekspor CSV ---
+            Button(
+                onClick = {
+                    if (uiState.data == null) {
+                        Toast.makeText(context, "Laporan kosong, tidak ada yang diekspor.", Toast.LENGTH_SHORT).show()
+                    } else {
+                        val format = DateTimeFormatter.ofPattern("yyyy-MM-dd")
+                        val usulanNama = "laporan_${uiState.tanggalMulai.format(format)}_${uiState.tanggalAkhir.format(format)}.csv"
+                        exportLauncher.launch(usulanNama)
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !uiState.isLoading
+            ) {
+                Text("Ekspor CSV")
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+
             // --- Konten Laporan ---
             Box(modifier = Modifier.fillMaxSize()) {
                 if (uiState.isLoading) {
@@ -111,7 +172,7 @@ fun LaporanScreen(
                                         Text("HPP (Harga Pokok Penjualan):")
                                         Text(formatRupiah(data.hpp))
                                     }
-                                    Divider(modifier = Modifier.padding(vertical = 8.dp))
+                                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
                                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                         Text("Laba Kotor:", fontWeight = FontWeight.Bold)
                                         Text(formatRupiah(data.labaKotor), fontWeight = FontWeight.Bold)
@@ -134,7 +195,7 @@ fun LaporanScreen(
                                             Text(formatRupiah(cat.total))
                                         }
                                     }
-                                    Divider(modifier = Modifier.padding(vertical = 8.dp))
+                                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
                                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                         Text("Total Pengeluaran:", fontWeight = FontWeight.Bold)
                                         Text(formatRupiah(data.pengeluaranTotal), fontWeight = FontWeight.Bold)
@@ -179,11 +240,7 @@ fun LaporanScreen(
                                 data.stokAkhir.forEach { item ->
                                     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                                         Text(item.nama)
-                                        if (item.stok < 0) {
-                                            Text("kurang ${Math.abs(item.stok)} kg", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
-                                        } else {
-                                            Text("${item.stok} kg")
-                                        }
+                                        Text("${item.stok} kg")
                                     }
                                 }
                             }
