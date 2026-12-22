@@ -17,6 +17,8 @@ import com.example.bimaputrafinance.ui.auth.RegisterScreen
 import com.example.bimaputrafinance.ui.beranda.BerandaScreen
 import com.example.bimaputrafinance.ui.beranda.BerandaViewModelFactory
 import com.example.bimaputrafinance.ui.common.LoadingBox
+import com.example.bimaputrafinance.ui.laporan.LaporanScreen
+import com.example.bimaputrafinance.ui.laporan.LaporanViewModelFactory
 import com.example.bimaputrafinance.ui.pelanggan.PelangganFormScreen
 import com.example.bimaputrafinance.ui.pelanggan.PelangganListScreen
 import com.example.bimaputrafinance.ui.pelanggan.PelangganViewModelFactory
@@ -117,6 +119,9 @@ fun AppNavHost(
                 },
                 onNavigateToPengeluaran = {
                     navController.navigate(Routes.PengeluaranList.route)
+                },
+                onNavigateToLaporan = {
+                    navController.navigate(Routes.Laporan.route)
                 },
                 onLogout = {
                     authViewModel.logout()
@@ -276,6 +281,13 @@ fun AppNavHost(
                 viewModel = viewModel(factory = PengeluaranViewModelFactory(container.pengeluaranRepository)),
                 pengeluaranId = id,
                 onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        // --- Laporan ---
+        composable(Routes.Laporan.route) {
+            LaporanScreen(
+                viewModel = viewModel(factory = LaporanViewModelFactory(container.laporanRepository))
             )
         }
     }

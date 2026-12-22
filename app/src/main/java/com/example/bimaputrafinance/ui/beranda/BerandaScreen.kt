@@ -24,6 +24,7 @@ fun BerandaScreen(
     onNavigateToPembelian: () -> Unit,
     onNavigateToPenjualan: () -> Unit,
     onNavigateToPengeluaran: () -> Unit,
+    onNavigateToLaporan: () -> Unit,
     onLogout: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -123,7 +124,7 @@ fun BerandaScreen(
                 }
             }
             item {
-                Button(onClick = { /* TODO A08 */ }, modifier = Modifier.fillMaxWidth()) {
+                Button(onClick = onNavigateToLaporan, modifier = Modifier.fillMaxWidth()) {
                     Text("Laporan Laba Rugi")
                 }
             }
@@ -140,6 +141,7 @@ fun BerandaScreen(
         }
     }
 }
+
 
 
 

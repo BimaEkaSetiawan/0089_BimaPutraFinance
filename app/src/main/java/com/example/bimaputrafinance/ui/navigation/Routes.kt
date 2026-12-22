@@ -52,7 +52,11 @@ sealed class Routes(val route: String) {
             return if (id != null) "pengeluaran_form?id=$id" else "pengeluaran_form"
         }
     }
+
+    // -- Laporan --
+    object Laporan : Routes("laporan")
 }
+
 
 
 
