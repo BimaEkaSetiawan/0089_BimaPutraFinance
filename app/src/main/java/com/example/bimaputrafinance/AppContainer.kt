@@ -13,6 +13,7 @@ import com.example.bimaputrafinance.data.repository.PenjualanRepository
 import com.example.bimaputrafinance.data.repository.PetaniRepository
 import com.example.bimaputrafinance.data.repository.ProdukRepository
 import com.example.bimaputrafinance.data.repository.StokRepository
+import com.example.bimaputrafinance.data.repository.LaporanRepository
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.serialization.json.Json
@@ -81,5 +82,9 @@ class AppContainer(private val context: Context) {
 
     val stokRepository: StokRepository by lazy {
         StokRepository(apiService)
+    }
+    
+    val laporanRepository: LaporanRepository by lazy {
+        LaporanRepository(apiService)
     }
 }

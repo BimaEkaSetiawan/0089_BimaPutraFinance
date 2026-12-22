@@ -1,5 +1,7 @@
 package com.example.bimaputrafinance.data.remote
 
+import com.example.bimaputrafinance.model.LaporanResponse
+import com.example.bimaputrafinance.model.TransaksiLaporan
 import retrofit2.Call
 import retrofit2.Response
 import retrofit2.http.Body
@@ -119,4 +121,11 @@ interface ApiService {
     // --- Stok ---
     @GET("stok")
     suspend fun getStok(): Response<StokResponse>
+
+    // --- Laporan ---
+    @GET("laporan")
+    suspend fun getLaporan(@Query("mulai") mulai: String, @Query("akhir") akhir: String): Response<LaporanResponse>
+
+    @GET("laporan/transaksi")
+    suspend fun getTransaksiLaporan(@Query("mulai") mulai: String, @Query("akhir") akhir: String): Response<List<TransaksiLaporan>>
 }
