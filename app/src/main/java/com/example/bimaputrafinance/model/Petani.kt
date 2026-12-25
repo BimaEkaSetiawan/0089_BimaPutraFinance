@@ -1,4 +1,4 @@
-package com.example.bimaputrafinance.model
+package com.example.bimaputrafinance.data.remote
 
 import kotlinx.serialization.Serializable
 
