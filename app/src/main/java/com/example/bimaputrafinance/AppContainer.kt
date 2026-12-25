@@ -26,7 +26,11 @@ class AppContainer(private val context: Context) {
     val tokenStore = TokenStore(context)
     val sessionExpiredFlow = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
-    private val json = Json { ignoreUnknownKeys = true }
+    private val json = Json {
+        ignoreUnknownKeys = true
+        isLenient = true
+        coerceInputValues = true
+    }
 
     // Lazy initialization untuk menghindari circular dependency di TokenAuthenticator
     private val apiService: ApiService by lazy {
