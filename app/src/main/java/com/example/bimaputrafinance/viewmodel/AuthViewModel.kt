@@ -3,6 +3,7 @@ package com.example.bimaputrafinance.ui.auth
 import android.util.Patterns
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.bimaputrafinance.data.remote.ApiException
 import com.example.bimaputrafinance.data.remote.LoginRequest
 import com.example.bimaputrafinance.data.remote.RegisterRequest
 import com.example.bimaputrafinance.data.repository.AuthRepository
@@ -44,7 +45,8 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
             result.onSuccess {
                 _uiState.update { it.copy(isLoading = false, isSuccess = true) }
             }.onFailure { e ->
-                _uiState.update { it.copy(isLoading = false, errorMessage = e.message) }
+                val errorMsg = if (e is ApiException && e.errorCode == "401") "Email atau password salah" else e.message
+                _uiState.update { it.copy(isLoading = false, errorMessage = errorMsg) }
             }
         }
     }
@@ -69,7 +71,8 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
             result.onSuccess {
                 _uiState.update { it.copy(isLoading = false, isSuccess = true) }
             }.onFailure { e ->
-                _uiState.update { it.copy(isLoading = false, errorMessage = e.message) }
+                val errorMsg = if (e is ApiException && e.errorCode == "403") "Akun Owner sudah terdaftar" else e.message
+                _uiState.update { it.copy(isLoading = false, errorMessage = errorMsg) }
             }
         }
     }
