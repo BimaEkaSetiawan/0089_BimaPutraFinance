@@ -115,6 +115,8 @@ class PembelianFormViewModel(
 
     fun savePembelian() {
         val state = _uiState.value
+        if (state.isLoading) return
+        
         val errors = mutableMapOf<String, String>()
 
         if (state.petaniId.isBlank()) errors["petaniId"] = "Petani harus dipilih"
