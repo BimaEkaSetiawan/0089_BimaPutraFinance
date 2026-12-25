@@ -61,9 +61,11 @@ class ProdukFormViewModel(private val repository: ProdukRepository) : ViewModel(
 
     fun saveProduk() {
         val state = _uiState.value
+        if (state.isLoading) return
+        
         val errors = mutableMapOf<String, String>()
 
-        if (state.nama.isBlank()) errors["nama"] = "Nama tidak boleh kosong"
+        if (state.nama.trim().isBlank()) errors["nama"] = "Nama grade produk tidak boleh kosong"
         
         val hargaBeliLong = state.hargaBeli.toLongOrNull()
         if (state.hargaBeli.isNotBlank() && (hargaBeliLong == null || hargaBeliLong < 0)) {
@@ -82,8 +84,8 @@ class ProdukFormViewModel(private val repository: ProdukRepository) : ViewModel(
 
         val produk = Produk(
             id = state.id ?: "",
-            nama = state.nama,
-            satuan = state.satuan.ifBlank { "kg" },
+            nama = state.nama.trim(),
+            satuan = "kg",
             hargaBeli = hargaBeliLong ?: 0L,
             hargaJual = hargaJualLong ?: 0L,
             stok = 0.0 // Selalu diabaikan oleh backend saat POST/PUT, hanya dari GET
