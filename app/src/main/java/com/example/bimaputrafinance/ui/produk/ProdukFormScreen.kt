@@ -1,12 +1,16 @@
 package com.example.bimaputrafinance.ui.produk
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 
@@ -26,8 +30,11 @@ fun ProdukFormScreen(
         }
     }
 
+    val context = LocalContext.current
+
     LaunchedEffect(uiState.isSuccess) {
         if (uiState.isSuccess) {
+            Toast.makeText(context, "Data berhasil disimpan", Toast.LENGTH_SHORT).show()
             onNavigateBack()
         }
     }
@@ -44,10 +51,13 @@ fun ProdukFormScreen(
             )
         }
     ) { padding ->
+        val scrollState = rememberScrollState()
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .verticalScroll(scrollState)
+                .imePadding()
                 .padding(16.dp)
         ) {
             if (uiState.errorMessage != null && !uiState.isLoading) {
@@ -62,15 +72,6 @@ fun ProdukFormScreen(
                 modifier = Modifier.fillMaxWidth(),
                 isError = uiState.fieldErrors.containsKey("nama"),
                 supportingText = { uiState.fieldErrors["nama"]?.let { Text(it) } },
-                singleLine = true
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-
-            OutlinedTextField(
-                value = uiState.satuan,
-                onValueChange = { viewModel.updateField("satuan", it) },
-                label = { Text("Satuan (Default: kg)") },
-                modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
             Spacer(modifier = Modifier.height(8.dp))
@@ -97,7 +98,7 @@ fun ProdukFormScreen(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true
             )
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(32.dp))
 
             Button(
                 onClick = { viewModel.saveProduk() },
@@ -110,6 +111,8 @@ fun ProdukFormScreen(
                     Text("Simpan")
                 }
             }
+            
+            Spacer(modifier = Modifier.height(32.dp))
         }
     }
 }
