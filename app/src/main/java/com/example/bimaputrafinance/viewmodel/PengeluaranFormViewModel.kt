@@ -65,6 +65,8 @@ class PengeluaranFormViewModel(
 
     fun savePengeluaran() {
         val state = _uiState.value
+        if (state.isLoading) return
+        
         val errors = mutableMapOf<String, String>()
 
         if (state.kategori.isBlank()) errors["kategori"] = "Kategori harus dipilih"
