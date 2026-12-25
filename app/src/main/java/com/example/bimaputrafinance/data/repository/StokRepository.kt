@@ -1,7 +1,9 @@
 package com.example.bimaputrafinance.data.repository
 
+import com.example.bimaputrafinance.data.remote.ApiException
 import com.example.bimaputrafinance.data.remote.ApiService
 import com.example.bimaputrafinance.data.remote.StokResponse
+import com.example.bimaputrafinance.data.remote.parseError
 import java.net.ConnectException
 
 class StokRepository(private val apiService: ApiService) {
@@ -11,10 +13,10 @@ class StokRepository(private val apiService: ApiService) {
             if (response.isSuccessful && response.body() != null) {
                 Result.success(response.body()!!)
             } else {
-                Result.failure(Exception("Gagal mengambil data stok"))
+                Result.failure(response.parseError())
             }
         } catch (e: ConnectException) {
-            Result.failure(Exception("Tidak dapat terhubung ke server"))
+            Result.failure(ApiException("Tidak dapat terhubung ke server"))
         } catch (e: Exception) {
             Result.failure(e)
         }
