@@ -1,12 +1,15 @@
 package com.example.bimaputrafinance.ui.common
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -46,6 +49,7 @@ fun EmptyState(message: String, modifier: Modifier = Modifier) {
 fun ConfirmDialog(
     title: String,
     message: String,
+    confirmText: String = "Hapus",
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -55,7 +59,7 @@ fun ConfirmDialog(
         text = { Text(message) },
         confirmButton = {
             TextButton(onClick = onConfirm) {
-                Text("Hapus")
+                Text(confirmText)
             }
         },
         dismissButton = {
@@ -78,6 +82,18 @@ fun SearchField(
         modifier = modifier.fillMaxWidth(),
         placeholder = { Text("Cari...") },
         leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Ikon Cari") },
+        trailingIcon = {
+            if (query.isNotEmpty()) {
+                IconButton(onClick = { onQueryChange("") }) {
+                    Icon(Icons.Default.Clear, contentDescription = "Hapus Pencarian")
+                }
+            }
+        },
+        shape = RoundedCornerShape(12.dp),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedContainerColor = Color.White,
+            unfocusedContainerColor = Color.White
+        ),
         singleLine = true
     )
 }
