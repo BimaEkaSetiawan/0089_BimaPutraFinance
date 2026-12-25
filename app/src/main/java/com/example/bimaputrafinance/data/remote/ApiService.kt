@@ -22,6 +22,9 @@ interface ApiService {
     @POST("auth/refresh")
     fun refreshSync(@Body request: RefreshRequest): Call<RefreshResponse>
 
+    @GET("auth/me")
+    suspend fun getMe(): Response<UserDto>
+
     // --- Petani ---
     @GET("petani")
     suspend fun getPetani(@Query("search") search: String? = null): Response<List<Petani>>
