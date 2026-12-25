@@ -61,12 +61,14 @@ class PetaniFormViewModel(private val repository: PetaniRepository) : ViewModel(
 
     fun savePetani() {
         val state = _uiState.value
+        if (state.isLoading) return
+        
         val errors = mutableMapOf<String, String>()
 
-        if (state.nama.isBlank()) errors["nama"] = "Nama tidak boleh kosong"
+        if (state.nama.trim().isBlank()) errors["nama"] = "Nama tidak boleh kosong"
         if (state.noHp.isNotBlank()) {
-            if (!state.noHp.matches(Regex("^[0-9]{8,15}$"))) {
-                errors["noHp"] = "Nomor HP harus berupa angka 8-15 digit"
+            if (!state.noHp.matches(Regex("^[0-9]{11,12}$"))) {
+                errors["noHp"] = "Nomor HP harus berupa angka 11-12 digit"
             }
         }
 
@@ -77,7 +79,7 @@ class PetaniFormViewModel(private val repository: PetaniRepository) : ViewModel(
 
         val petani = Petani(
             id = state.id ?: "",
-            nama = state.nama,
+            nama = state.nama.trim(),
             alamat = state.alamat,
             noHp = state.noHp,
             catatan = state.catatan
