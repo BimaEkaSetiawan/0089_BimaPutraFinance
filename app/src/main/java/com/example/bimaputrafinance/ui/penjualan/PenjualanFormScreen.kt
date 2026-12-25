@@ -1,13 +1,20 @@
 package com.example.bimaputrafinance.ui.penjualan
 
+import android.widget.Toast
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -16,7 +23,7 @@ import com.example.bimaputrafinance.ui.common.FotoNotaPicker
 import com.example.bimaputrafinance.ui.common.LoadingBox
 import com.example.bimaputrafinance.ui.common.formatRupiah
 import com.example.bimaputrafinance.ui.common.formatTanggal
-import com.example.bimaputrafinance.viewmodel.PenjualanFormViewModel
+
 import java.time.Instant
 import java.time.ZoneId
 
@@ -37,8 +44,11 @@ fun PenjualanFormScreen(
         }
     }
 
+    val context = LocalContext.current
+
     LaunchedEffect(uiState.isSuccess) {
         if (uiState.isSuccess) {
+            Toast.makeText(context, "Data berhasil disimpan", Toast.LENGTH_SHORT).show()
             onNavigateBack()
         }
     }
@@ -62,10 +72,13 @@ fun PenjualanFormScreen(
             )
         }
     ) { padding ->
+        val scrollState = rememberScrollState()
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .verticalScroll(scrollState)
+                .imePadding()
                 .padding(16.dp)
         ) {
             // Menampilkan error termasuk pesan dari server misal "Stok tidak cukup"
@@ -262,14 +275,20 @@ fun PenjualanFormScreen(
             val hargaLong = uiState.harga.toLongOrNull() ?: 0L
             val totalPreview = (jumlahDouble * hargaLong).toLong()
             
-            Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .border(1.dp, Color(0xFFBFDBFE), RoundedCornerShape(12.dp)),
+                shape = RoundedCornerShape(12.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFEFF6FF))
+            ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Total (Dihitung Server):", style = MaterialTheme.typography.labelMedium)
-                    Text(formatRupiah(totalPreview), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text("Total (Dihitung Server):", style = MaterialTheme.typography.labelMedium, color = Color(0xFF1D4ED8))
+                    Text(formatRupiah(totalPreview), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = Color(0xFF1E3A8A))
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(32.dp))
 
             Button(
                 onClick = { viewModel.savePenjualan() },
@@ -282,6 +301,8 @@ fun PenjualanFormScreen(
                     Text("Simpan")
                 }
             }
+            
+            Spacer(modifier = Modifier.height(32.dp))
         }
     }
 }

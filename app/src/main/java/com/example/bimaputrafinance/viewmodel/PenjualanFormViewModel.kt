@@ -2,6 +2,7 @@ package com.example.bimaputrafinance.ui.penjualan
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.bimaputrafinance.data.remote.ApiException
 import com.example.bimaputrafinance.data.remote.Pelanggan
 import com.example.bimaputrafinance.data.remote.Penjualan
 import com.example.bimaputrafinance.data.remote.Produk
@@ -24,6 +25,7 @@ data class PenjualanFormUiState(
     val jumlah: String = "",
     val harga: String = "",
     val statusBayar: String = "LUNAS",
+    val fotoNota: String? = null,
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
     val isSuccess: Boolean = false,
@@ -94,7 +96,7 @@ class PenjualanFormViewModel(
         }
     }
 
-    fun updateField(field: String, value: Any) {
+    fun updateField(field: String, value: Any?) {
         _uiState.update { state ->
             when (field) {
                 "tanggal" -> state.copy(tanggal = value as LocalDate)
@@ -108,6 +110,7 @@ class PenjualanFormViewModel(
                 "jumlah" -> state.copy(jumlah = value as String)
                 "harga" -> state.copy(harga = value as String)
                 "statusBayar" -> state.copy(statusBayar = value as String)
+                "fotoNota" -> state.copy(fotoNota = value as String?)
                 else -> state
             }
         }
@@ -115,6 +118,8 @@ class PenjualanFormViewModel(
 
     fun savePenjualan() {
         val state = _uiState.value
+        if (state.isLoading) return
+        
         val errors = mutableMapOf<String, String>()
 
         if (state.pelangganId.isBlank()) errors["pelangganId"] = "Pelanggan harus dipilih"
@@ -160,9 +165,19 @@ class PenjualanFormViewModel(
             result.onSuccess {
                 _uiState.update { it.copy(isLoading = false, isSuccess = true) }
             }.onFailure { e ->
-                // Jika error (misalnya 422 stok kurang), pesan dari server akan tampil di sini
-                // IsSuccess tetap false, jadi form tidak akan tertutup
-                _uiState.update { it.copy(isLoading = false, errorMessage = e.message) }
+                var errorMsg = e.message
+                val fieldErrors = if (e is ApiException) {
+                    if (e.errorCode == "422" || e.errorCode == "STOK_KURANG") {
+                        val tersedia = e.errorDetails?.get("tersedia")
+                        if (tersedia != null) {
+                            errorMsg = "Stok tidak cukup, tersedia $tersedia kg"
+                        }
+                    }
+                    e.errorDetails ?: emptyMap()
+                } else {
+                    emptyMap()
+                }
+                _uiState.update { it.copy(isLoading = false, errorMessage = errorMsg, fieldErrors = fieldErrors) }
             }
         }
     }
