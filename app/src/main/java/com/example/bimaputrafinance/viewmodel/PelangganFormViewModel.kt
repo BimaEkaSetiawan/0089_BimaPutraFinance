@@ -61,12 +61,14 @@ class PelangganFormViewModel(private val repository: PelangganRepository) : View
 
     fun savePelanggan() {
         val state = _uiState.value
+        if (state.isLoading) return
+        
         val errors = mutableMapOf<String, String>()
 
-        if (state.nama.isBlank()) errors["nama"] = "Nama tidak boleh kosong"
+        if (state.nama.trim().isBlank()) errors["nama"] = "Nama tidak boleh kosong"
         if (state.kontak.isNotBlank()) {
-            if (!state.kontak.matches(Regex("^[0-9]{8,15}$"))) {
-                errors["kontak"] = "Kontak harus berupa angka 8-15 digit"
+            if (!state.kontak.matches(Regex("^[0-9]{11,12}$"))) {
+                errors["kontak"] = "Kontak harus berupa angka 11-12 digit"
             }
         }
 
@@ -77,7 +79,7 @@ class PelangganFormViewModel(private val repository: PelangganRepository) : View
 
         val pelanggan = Pelanggan(
             id = state.id ?: "",
-            nama = state.nama,
+            nama = state.nama.trim(),
             lokasi = state.lokasi,
             kontak = state.kontak,
             jenis = state.jenis
