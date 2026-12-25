@@ -1,6 +1,8 @@
 package com.example.bimaputrafinance.data.repository
 
+import com.example.bimaputrafinance.data.remote.ApiException
 import com.example.bimaputrafinance.data.remote.ApiService
+import com.example.bimaputrafinance.data.remote.parseError
 import com.example.bimaputrafinance.model.LaporanResponse
 import com.example.bimaputrafinance.model.TransaksiLaporan
 import java.net.ConnectException
@@ -13,10 +15,10 @@ class LaporanRepository(private val apiService: ApiService) {
             if (response.isSuccessful && response.body() != null) {
                 Result.success(response.body()!!)
             } else {
-                Result.failure(Exception("Gagal mengambil data laporan"))
+                Result.failure(response.parseError())
             }
         } catch (e: ConnectException) {
-            Result.failure(Exception("Tidak dapat terhubung ke server"))
+            Result.failure(ApiException("Tidak dapat terhubung ke server"))
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -28,10 +30,10 @@ class LaporanRepository(private val apiService: ApiService) {
             if (response.isSuccessful) {
                 Result.success(response.body() ?: emptyList())
             } else {
-                Result.failure(Exception("Gagal mengambil data transaksi CSV"))
+                Result.failure(response.parseError())
             }
         } catch (e: ConnectException) {
-            Result.failure(Exception("Tidak dapat terhubung ke server"))
+            Result.failure(ApiException("Tidak dapat terhubung ke server"))
         } catch (e: Exception) {
             Result.failure(e)
         }
