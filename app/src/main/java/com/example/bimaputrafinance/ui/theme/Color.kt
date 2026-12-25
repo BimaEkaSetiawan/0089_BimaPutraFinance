@@ -2,10 +2,16 @@ package com.example.bimaputrafinance.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val Green80 = Color(0xFFA5D6A7)
-val GreenGrey80 = Color(0xFFC8E6C9)
-val DarkGreen80 = Color(0xFF81C784)
+val NavyPrimary = Color(0xFF17327A)
+val NavyDark = Color(0xFF1E3A8A)
+val BackgroundLight = Color(0xFFF5F7FA)
+val SurfaceLight = Color(0xFFFFFFFF)
+val TextPrimary = Color(0xFF0F172A)
+val TextSecondary = Color(0xFF64748B)
 
-val Green40 = Color(0xFF2E7D32)
-val GreenGrey40 = Color(0xFF4CAF50)
-val DarkGreen40 = Color(0xFF1B5E20)
+val SuccessGreen = Color(0xFF16A34A)
+val SuccessBg = Color(0xFFDCFCE7)
+val WarningOrange = Color(0xFFD97706)
+val WarningBg = Color(0xFFFEF3C7)
+val ErrorRed = Color(0xFFB91C1C)
+val ErrorBg = Color(0xFFFEE2E2)
