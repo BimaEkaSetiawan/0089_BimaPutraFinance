@@ -1,9 +1,9 @@
 package com.example.bimaputrafinance.data.repository
 
+import com.example.bimaputrafinance.data.remote.ApiException
 import com.example.bimaputrafinance.data.remote.ApiService
-import com.example.bimaputrafinance.data.remote.ErrorResponse
 import com.example.bimaputrafinance.data.remote.Pengeluaran
-import kotlinx.serialization.json.Json
+import com.example.bimaputrafinance.data.remote.parseError
 import java.net.ConnectException
 
 class PengeluaranRepository(private val apiService: ApiService) {
@@ -14,10 +14,10 @@ class PengeluaranRepository(private val apiService: ApiService) {
             if (response.isSuccessful) {
                 Result.success(response.body() ?: emptyList())
             } else {
-                Result.failure(Exception(parseError(response.errorBody()?.string())))
+                Result.failure(response.parseError())
             }
         } catch (e: ConnectException) {
-            Result.failure(Exception("Tidak dapat terhubung ke server"))
+            Result.failure(ApiException("Tidak dapat terhubung ke server"))
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -29,10 +29,10 @@ class PengeluaranRepository(private val apiService: ApiService) {
             if (response.isSuccessful && response.body() != null) {
                 Result.success(response.body()!!)
             } else {
-                Result.failure(Exception(parseError(response.errorBody()?.string())))
+                Result.failure(response.parseError())
             }
         } catch (e: ConnectException) {
-            Result.failure(Exception("Tidak dapat terhubung ke server"))
+            Result.failure(ApiException("Tidak dapat terhubung ke server"))
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -42,9 +42,9 @@ class PengeluaranRepository(private val apiService: ApiService) {
         return try {
             val response = apiService.createPengeluaran(pengeluaran)
             if (response.isSuccessful) Result.success(Unit)
-            else Result.failure(Exception(parseError(response.errorBody()?.string())))
+            else Result.failure(response.parseError())
         } catch (e: ConnectException) {
-            Result.failure(Exception("Tidak dapat terhubung ke server"))
+            Result.failure(ApiException("Tidak dapat terhubung ke server"))
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -54,9 +54,9 @@ class PengeluaranRepository(private val apiService: ApiService) {
         return try {
             val response = apiService.updatePengeluaran(id, pengeluaran)
             if (response.isSuccessful) Result.success(Unit)
-            else Result.failure(Exception(parseError(response.errorBody()?.string())))
+            else Result.failure(response.parseError())
         } catch (e: ConnectException) {
-            Result.failure(Exception("Tidak dapat terhubung ke server"))
+            Result.failure(ApiException("Tidak dapat terhubung ke server"))
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -66,22 +66,13 @@ class PengeluaranRepository(private val apiService: ApiService) {
         return try {
             val response = apiService.deletePengeluaran(id)
             if (response.isSuccessful) Result.success(Unit)
-            else Result.failure(Exception(parseError(response.errorBody()?.string())))
+            else Result.failure(response.parseError())
         } catch (e: ConnectException) {
-            Result.failure(Exception("Tidak dapat terhubung ke server"))
+            Result.failure(ApiException("Tidak dapat terhubung ke server"))
         } catch (e: Exception) {
             Result.failure(e)
         }
     }
 
-    private fun parseError(errorBody: String?): String {
-        if (errorBody.isNullOrEmpty()) return "Terjadi kesalahan"
-        return try {
-            val json = Json { ignoreUnknownKeys = true }
-            val error = json.decodeFromString<ErrorResponse>(errorBody)
-            error.message
-        } catch (e: Exception) {
-            "Terjadi kesalahan pada server"
-        }
-    }
+
 }
