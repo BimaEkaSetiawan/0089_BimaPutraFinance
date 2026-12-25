@@ -2,6 +2,7 @@ package com.example.bimaputrafinance.ui.navigation
 
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -10,6 +11,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.bimaputrafinance.AppContainer
+import com.example.bimaputrafinance.model.NotaFileManager
 import com.example.bimaputrafinance.ui.auth.AuthViewModel
 import com.example.bimaputrafinance.ui.auth.AuthViewModelFactory
 import com.example.bimaputrafinance.ui.auth.LoginScreen
@@ -48,6 +50,8 @@ fun AppNavHost(
 ) {
     var startDestination by remember { mutableStateOf<String?>(null) }
     val coroutineScope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val notaFileManager = remember { NotaFileManager(context) }
 
     LaunchedEffect(Unit) {
         // Cek token saat mulai
@@ -138,7 +142,8 @@ fun AppNavHost(
                 viewModel = viewModel(factory = PetaniViewModelFactory(container.petaniRepository)),
                 onNavigateToForm = { id ->
                     navController.navigate(Routes.PetaniForm.createRoute(id))
-                }
+                },
+                onNavigateBack = { navController.popBackStack() }
             )
         }
         composable(
@@ -162,7 +167,8 @@ fun AppNavHost(
                 viewModel = viewModel(factory = PelangganViewModelFactory(container.pelangganRepository)),
                 onNavigateToForm = { id ->
                     navController.navigate(Routes.PelangganForm.createRoute(id))
-                }
+                },
+                onNavigateBack = { navController.popBackStack() }
             )
         }
         composable(
@@ -186,7 +192,8 @@ fun AppNavHost(
                 viewModel = viewModel(factory = ProdukViewModelFactory(container.produkRepository)),
                 onNavigateToForm = { id ->
                     navController.navigate(Routes.ProdukForm.createRoute(id))
-                }
+                },
+                onNavigateBack = { navController.popBackStack() }
             )
         }
         composable(
@@ -210,7 +217,8 @@ fun AppNavHost(
                 viewModel = viewModel(factory = PembelianViewModelFactory(container.pembelianRepository)),
                 onNavigateToForm = { id ->
                     navController.navigate(Routes.PembelianForm.createRoute(id))
-                }
+                },
+                onNavigateBack = { navController.popBackStack() }
             )
         }
         composable(
@@ -238,7 +246,8 @@ fun AppNavHost(
                 viewModel = viewModel(factory = PenjualanViewModelFactory(container.penjualanRepository)),
                 onNavigateToForm = { id ->
                     navController.navigate(Routes.PenjualanForm.createRoute(id))
-                }
+                },
+                onNavigateBack = { navController.popBackStack() }
             )
         }
         composable(
@@ -255,6 +264,7 @@ fun AppNavHost(
                     pelangganRepo = container.pelangganRepository,
                     produkRepo = container.produkRepository
                 )),
+                notaFileManager = notaFileManager,
                 penjualanId = id,
                 onNavigateBack = { navController.popBackStack() }
             )
@@ -266,7 +276,8 @@ fun AppNavHost(
                 viewModel = viewModel(factory = PengeluaranViewModelFactory(container.pengeluaranRepository)),
                 onNavigateToForm = { id ->
                     navController.navigate(Routes.PengeluaranForm.createRoute(id))
-                }
+                },
+                onNavigateBack = { navController.popBackStack() }
             )
         }
         composable(
@@ -287,7 +298,8 @@ fun AppNavHost(
         // --- Laporan ---
         composable(Routes.Laporan.route) {
             LaporanScreen(
-                viewModel = viewModel(factory = LaporanViewModelFactory(container.laporanRepository))
+                viewModel = viewModel(factory = LaporanViewModelFactory(container.laporanRepository)),
+                onNavigateBack = { navController.popBackStack() }
             )
         }
     }
